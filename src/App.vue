@@ -1,8 +1,11 @@
+<script lang="ts" setup>
+import TasksPage from './components/task/TasksPage.vue'
+</script>
+
 <template>
   <main>
-    Hello!
     <v-container>
-      <v-btn>Check</v-btn>
+      <tasks-page />
     </v-container>
   </main>
 </template>

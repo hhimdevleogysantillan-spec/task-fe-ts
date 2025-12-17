@@ -16,7 +16,9 @@
     "format": "prettier --write --experimental-cli src/"
   },
   "dependencies": {
+    "@mdi/font": "^7.4.47",
     "@tailwindcss/vite": "^4.1.18",
+    "axios": "^1.13.2",
     "sass": "^1.97.0",
     "tailwindcss": "^4.1.18",
     "vite-plugin-vuetify": "^2.1.2",
