@@ -25,7 +25,7 @@
 
     <!-- created at adate formmatter -->
     <template #[`item.created_at`]="{ item }">
-      {{ dateFormatter(item as Task) }}
+      {{ dateFormatter((item as Task).created_at) }}
     </template>
   </v-data-table>
 

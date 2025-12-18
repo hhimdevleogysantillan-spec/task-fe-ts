@@ -12,7 +12,7 @@ const loading = ref(false)
 const nextCursor = ref<string | null>(null)
 const prevCursor = ref<string | null>(null)
 
-const itemsPerPage = ref(3)
+const itemsPerPage = ref(5)
 const search = ref('')
 const sortBy = ref('id')
 const sortDir = ref<'asc' | 'desc'>('desc')
@@ -65,11 +65,11 @@ const createTask = async () => {
   }
 }
 
-const deleteTask = async (task: Task) => {
+const deleteTask = async (taskId: number) => {
   try {
-    await axios.delete(`/api/tasks/${task.id}`)
+    await axios.delete(`/api/tasks/${taskId}`)
 
-    tasks.value = tasks.value.filter((t) => t.id !== task.id)
+    tasks.value = tasks.value.filter((t) => t.id !== taskId)
     snackbar.notify('Task has been deleted. ', 'info')
   } catch (error) {
     console.error('Unable to delete task. ', error)
