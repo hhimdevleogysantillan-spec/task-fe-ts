@@ -1,7 +1,5 @@
 <script lang="ts" setup>
-const model = defineModel<boolean>({
-  default: false,
-})
+const model = defineModel<boolean>()
 
 defineProps<{
   title?: string
@@ -11,9 +9,14 @@ defineProps<{
   loading?: boolean
 }>()
 
-const emit = defineEmits<{
+const emitConfirm = defineEmits<{
   (e: 'confirm'): void
 }>()
+
+const onConfirm = () => {
+  emitConfirm('confirm')
+  model.value = false
+}
 </script>
 
 <template>
@@ -28,10 +31,9 @@ const emit = defineEmits<{
       </v-card-text>
 
       <v-card-actions class="justify-end gap-2">
-        <v-btn @click="model = false">{{ cancelText ?? 'Cancel' }}</v-btn
-        >]
+        <v-btn @click="model = false">{{ cancelText ?? 'Cancel' }}</v-btn>
 
-        <v-btn color="error" :loading="loading" @click="emit('confirm')">{{
+        <v-btn color="error" :loading="loading" @click="onConfirm">{{
           confirmText ?? 'Delete'
         }}</v-btn>
       </v-card-actions>
