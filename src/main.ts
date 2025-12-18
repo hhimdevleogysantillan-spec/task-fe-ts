@@ -6,9 +6,12 @@ import '@mdi/font/css/materialdesignicons.css'
 
 import axios from 'axios'
 import { vuetify } from './plugins/vuetify'
+import { createPinia } from 'pinia'
 
 axios.defaults.baseURL = import.meta.env.VITE_API_URL
 axios.defaults.withCredentials = true
 axios.defaults.headers.common['Accept'] = 'application/json'
 
-createApp(App).use(vuetify).mount('#app')
+const pinia = createPinia()
+
+createApp(App).use(vuetify).use(pinia).mount('#app')

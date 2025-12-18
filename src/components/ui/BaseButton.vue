@@ -6,9 +6,11 @@ const props = withDefaults(
     disabled?: boolean
     prependIcon?: string
     appendIcon?: string
+    variant?: 'tonal' | 'outlined' | 'text'
   }>(),
   {
     color: 'primary',
+    variant: 'tonal',
   },
 )
 
@@ -17,6 +19,7 @@ const emit = defineEmits<{ (e: 'click', event: MouseEvent): void }>()
 
 <template>
   <v-btn
+    :variant="props.variant"
     :loading="props.loading"
     :disabled="props.disabled || props.loading"
     :color="props.color"

@@ -4,3 +4,8 @@ export interface Task {
   description: string
   created_at: string
 }
+
+export interface CreateTaskDto {
+  title: string
+  description: string
+}

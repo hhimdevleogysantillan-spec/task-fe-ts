@@ -1,8 +1,10 @@
 <script lang="ts" setup>
-import type { Task } from '@/types/tasks'
+import type { CreateTaskDto, Task } from '@/types/tasks'
 import axios from 'axios'
 import { onMounted, ref } from 'vue'
 import TableTask from './table/TableTask.vue'
+import CreateTask from './form/CreateTask.vue'
+import { useSnackbarStore } from '@/stores/snackbar'
 
 const tasks = ref<Task[]>([])
 const loading = ref(false)
@@ -10,10 +12,21 @@ const loading = ref(false)
 const nextCursor = ref<string | null>(null)
 const prevCursor = ref<string | null>(null)
 
-const itemsPerPage = ref(5)
+const itemsPerPage = ref(3)
 const search = ref('')
 const sortBy = ref('id')
 const sortDir = ref<'asc' | 'desc'>('desc')
+
+//creat task
+const formData = ref<CreateTaskDto>({
+  title: '',
+  description: '',
+})
+//form dialog
+const dialog = ref(false)
+
+//snackbar
+const snackbar = useSnackbarStore()
 
 const fetchTasks = async (cursor: string | null = null) => {
   loading.value = true
@@ -35,22 +48,37 @@ const fetchTasks = async (cursor: string | null = null) => {
   loading.value = false
 }
 
-// const createTask = async() => {
-//   try {
-//     const response =await axios.post('/api/tasks', {
+const createTask = async () => {
+  try {
+    await axios.post('/api/tasks', formData.value)
 
-//     })
-//   } catch (error) {
-//     console.error("Unable to create tasks. ", error);
+    //reset form
+    formData.value = {
+      title: '',
+      description: '',
+    }
 
-//   }
-// }
+    snackbar.notify('Task created successfully', 'success')
+  } catch (error) {
+    console.error('Unable to create tasks. ', error)
+    snackbar.notify('Failed to create task', 'error')
+  }
+}
 
 onMounted(() => fetchTasks())
 </script>
 
 <template>
-  <v-text-field v-model="search" label="Search" clearable @update:model-value="fetchTasks()" />
+  <div class="flex justify-between gap-4">
+    <v-text-field
+      class="max-w-3/4"
+      v-model="search"
+      label="Search"
+      clearable
+      @update:model-value="fetchTasks()"
+    />
+    <CreateTask v-model:dialog="dialog" v-model:formData="formData" :create-task="createTask" />
+  </div>
 
   <TableTask
     :tasks="tasks"

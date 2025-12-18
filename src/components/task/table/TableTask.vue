@@ -3,6 +3,7 @@
     :headers="[
       { title: 'ID', key: 'id', sortable: true },
       { title: 'Title', key: 'title', sortable: true },
+      { title: 'Description', key: 'description', sortable: true },
     ]"
     :items="tasks"
     :loading="loading"
@@ -16,8 +17,7 @@
       @click="fetchTasks(prevCursor)"
       :loading="loading"
     >
-      <template #prepend>mdi-arrow-left</template>
-      Previous
+      <template #prepend>mdi-arrow-left-thin</template>
     </BaseButton>
 
     <BaseButton
@@ -25,8 +25,7 @@
       :disabled="!nextCursor || loading"
       @click="fetchTasks(nextCursor)"
     >
-      <template #append> mdi-arrow-right </template>
-      Next
+      <template #append> mdi-arrow-right-thin</template>
     </BaseButton>
   </div>
 </template>
