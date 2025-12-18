@@ -1,14 +1,33 @@
 <template>
   <v-data-table
-    :headers="[
-      { title: 'ID', key: 'id', sortable: true },
-      { title: 'Title', key: 'title', sortable: true },
-      { title: 'Description', key: 'description', sortable: true },
-    ]"
+    class="whitespace-nowrap max-h-8/12"
+    :headers="headers"
     :items="tasks"
     :loading="loading"
     hide-default-footer
-  />
+  >
+    <!-- delete action -->
+    <template #[`item.actions`]="{ item }">
+      <v-tooltip text="Delete task">
+        <template #activator="{ props }">
+          <v-btn
+            color="error"
+            v-bind="props"
+            icon
+            variant="text"
+            @click="deleteTask((item as Task).id)"
+          >
+            <v-icon>mdi-delete</v-icon>
+          </v-btn>
+        </template>
+      </v-tooltip>
+    </template>
+
+    <!-- created at adate formmatter -->
+    <template #[`item.created_at`]="{ item }">
+      {{ dateFormatter(item as Task) }}
+    </template>
+  </v-data-table>
 
   <!-- paginate -->
   <div class="flex gap-2 mt-4">
@@ -31,6 +50,8 @@
 </template>
 <script setup lang="ts">
 import BaseButton from '@/components/ui/BaseButton.vue'
+import type { Task } from '@/types/tasks'
+import { dateFormatter } from '@/utils/dateFormatter'
 
 defineProps({
   fetchTasks: {
@@ -53,5 +74,17 @@ defineProps({
     type: [String, null],
     required: true,
   },
+  deleteTask: {
+    type: Function,
+    required: true,
+  },
 })
+
+const headers = [
+  { title: 'ID', key: 'id', sortable: true },
+  { title: 'Title', key: 'title', sortable: true },
+  { title: 'Description', key: 'description', sortable: true },
+  { title: 'Created at', key: 'created_at', sortable: true },
+  { title: 'Actions', key: 'actions', sortable: false },
+]
 </script>

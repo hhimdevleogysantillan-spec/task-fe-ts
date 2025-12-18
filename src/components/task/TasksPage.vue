@@ -65,10 +65,23 @@ const createTask = async () => {
   }
 }
 
+const deleteTask = async (task: Task) => {
+  try {
+    await axios.delete(`/api/tasks/${task.id}`)
+
+    tasks.value = tasks.value.filter((t) => t.id !== task.id)
+    snackbar.notify('Task has been deleted. ', 'info')
+  } catch (error) {
+    console.error('Unable to delete task. ', error)
+  }
+}
+
 onMounted(() => fetchTasks())
 </script>
 
 <template>
+  <h2 class="text-xl font-bold mb-8">Task Manager</h2>
+
   <div class="flex justify-between gap-4">
     <v-text-field
       class="max-w-3/4"
@@ -86,5 +99,6 @@ onMounted(() => fetchTasks())
     :fetch-tasks="fetchTasks"
     :prev-cursor="prevCursor"
     :next-cursor="nextCursor"
+    :delete-task="deleteTask"
   />
 </template>
