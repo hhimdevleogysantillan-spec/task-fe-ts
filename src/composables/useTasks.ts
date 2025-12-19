@@ -76,6 +76,7 @@ export function useTasks() {
 
   //modify task
   const modifyTask = async (payload: ModifyTaskDto) => {
+    loading.value = true
     if (!payload.id) throw new Error('ID is required.')
     try {
       const { data } = await axios.put<Task>(`/api/tasks/${payload.id}`, payload)
@@ -83,10 +84,14 @@ export function useTasks() {
       console.log('data ', data)
 
       //dynamically change upon editing
-      tasks.value = tasks.value.map((t) => (t.id === data.id ? data : t))
+      tasks.value = tasks.value.map((t) =>
+        t.id === data.id ? { ...t, title: data.title, description: data.description } : t,
+      )
     } catch {
       error.value = 'Unable to modify task.'
       throw new Error('Unable to modify task.')
+    } finally {
+      loading.value = false
     }
   }
 

@@ -9,7 +9,7 @@ import { useSnackbarStore } from '@/stores/snackbar'
 
 const modifyDialog = ref(false)
 const selectedTask = ref<Task | null>(null)
-const { modifyTask, loading: taskLoading } = useTasks()
+const { modifyTask } = useTasks()
 
 const snackbar = useSnackbarStore()
 
@@ -135,6 +135,5 @@ const handleModifyTask = async (task: Task) => {
     v-model:dialog="modifyDialog"
     :task="selectedTask"
     @confirmUpdate="handleModifyTask"
-    :loading="taskLoading"
   />
 </template>

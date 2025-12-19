@@ -3,7 +3,6 @@ import type { Task } from '@/types/tasks'
 import { reactive, watch } from 'vue'
 
 const dialog = defineModel<boolean>('dialog')
-const loading = defineModel<boolean>('loading')
 
 const props = defineProps<{
   task: Task | null
@@ -46,12 +45,8 @@ const confirmUpdate = () => {
         <v-text-field v-model="form.description" label="Description" />
       </v-card-text>
       <v-card-actions class="px-6 pb-6">
-        <v-btn :loading="loading" :disabled="loading" variant="text" @click="dialog = false"
-          >Cancel</v-btn
-        >
-        <v-btn :loading="loading" :disabled="loading" color="primary" @click="confirmUpdate"
-          >Save</v-btn
-        >
+        <v-btn variant="text" @click="dialog = false">Cancel</v-btn>
+        <v-btn color="primary" @click="confirmUpdate">Save</v-btn>
       </v-card-actions>
     </v-card>
   </v-dialog>
