@@ -60,6 +60,20 @@ export function useTasks() {
     }
   }
 
+  //delete task
+  const deleteTask = async (payload: Task['id']) => {
+    if (!payload) throw new Error('Id is required.')
+    try {
+      await axios.delete(`/api/tasks/${payload}`)
+
+      //remove in the table
+      tasks.value = tasks.value.filter((t) => t.id !== payload)
+    } catch {
+      error.value = 'Failed to delete task.'
+      throw new Error()
+    }
+  }
+
   return {
     //states
     tasks,
@@ -72,5 +86,6 @@ export function useTasks() {
     // actions
     fetchTasks,
     createTask,
+    deleteTask,
   }
 }

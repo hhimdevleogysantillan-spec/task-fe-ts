@@ -1,6 +1,5 @@
 <script lang="ts" setup>
 import type { CreateTaskDto, Task } from '@/types/tasks'
-import axios from 'axios'
 import { onMounted, ref } from 'vue'
 import TableTask from './table/TableTask.vue'
 import CreateTask from './form/CreateTask.vue'
@@ -19,6 +18,7 @@ const {
   //actions
   fetchTasks,
   createTask,
+  deleteTask,
 } = useTasks()
 
 //creat task
@@ -40,10 +40,6 @@ const deleteDialog = ref<boolean>(false)
 //modifying task
 const modifyDialog = ref<boolean>(false)
 const modifyId = ref<number | null>(null)
-// const modifyForm = ref({
-//   title: '',
-//   description: '',
-// })
 
 //creating task
 const submitCreate = async () => {
@@ -55,22 +51,14 @@ const submitCreate = async () => {
   snackbar.notify('New task has been created', 'success')
 }
 
-const deleteTask = async () => {
+//deleting task
+const handleDeleteTask = async () => {
   if (!askId.value) return
+  await deleteTask(askId.value)
 
-  try {
-    await axios.delete(`/api/tasks/${askId.value}`)
-
-    tasks.value = tasks.value.filter((t) => t.id !== askId.value)
-    snackbar.notify('Task has been deleted. ', 'info')
-
-    //
-  } catch (error) {
-    console.error('Unable to delete task. ', error)
-  } finally {
-    //reset
-    askId.value = null
-  }
+  //reset
+  deleteDialog.value = false
+  snackbar.notify('Task has been deleted successfully.', 'info')
 }
 
 const confirmDelete = async (taskId: number) => {
@@ -115,8 +103,6 @@ onMounted(() => fetchTasks())
     title="Confirm delete task?"
     message="This action cannot be undone"
     confirm-text="Proceed"
-    @confirm="deleteTask"
+    @confirm="handleDeleteTask"
   />
-
-  <ModifyTask />
 </template>
