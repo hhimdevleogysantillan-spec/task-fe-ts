@@ -1,55 +1,40 @@
 <script setup lang="ts">
-import BaseButton from '@/components/ui/BaseButton.vue'
 import type { CreateTaskDto } from '@/types/tasks'
-import { ref } from 'vue'
 
-const loading = ref(false)
-const formRef = ref()
-
-const props = defineProps<{ createTask: () => void }>()
-
-// ✅ defineModel
+const dialog = defineModel<boolean>('dialog')
 const formData = defineModel<CreateTaskDto>('formData', {
-  required: true,
+  default: () => ({
+    title: '',
+    description: '',
+  }),
 })
 
-const dialog = defineModel<boolean>('dialog', {
-  default: false,
-})
-
-const onSubmit = async () => {
-  const { valid } = await formRef.value.validate()
-
-  if (!valid) return
-  props.createTask()
-  dialog.value = false
-}
+const emit = defineEmits<{ (e: 'submit'): void }>()
 </script>
 
 <template>
-  <BaseButton @click="dialog = true" :loading="loading">
-    <v-icon>mdi-plus</v-icon>Create new Task
-  </BaseButton>
-  <v-dialog v-model="dialog">
-    <v-form ref="formRef">
-      <v-card>
-        <v-card-title class="font-bold text-xl">Create Task</v-card-title>
-        <v-card-text>
-          <div class="grid gap-3">
-            <!-- title -->
-            <v-text-field
-              label="Title"
-              v-model="formData.title"
-              :rules="[(v) => !!v || 'Title is required']"
-            />
-            <!-- description -->
-            <v-text-field label="Description" v-model="formData.description" />
-          </div>
-          <v-card-actions>
-            <BaseButton variant="tonal" @click="onSubmit" :loading="loading">Submit</BaseButton>
-          </v-card-actions>
+  <v-tooltip text="Add new task">
+    <template #activator="{ props }">
+      <v-btn variant="tonal" color="info" @click="dialog = true" v-bind="props">
+        <v-icon>mdi-plus</v-icon>
+      </v-btn>
+    </template>
+  </v-tooltip>
+  <v-dialog v-model="dialog" max-width="420">
+    <v-card>
+      <v-form>
+        <v-card-title class="px-6 pt-6 text-lg font-extrabold">Add new task</v-card-title>
+
+        <v-card-text class="grid gap-3 px-6 pb-6">
+          <v-text-field v-model="formData.title" label="Title" />
+          <v-text-field v-model="formData.description" label="Description" />
         </v-card-text>
-      </v-card>
-    </v-form>
+
+        <v-card-actions class="px-6 pb-6">
+          <v-btn variant="text" @click="dialog = false">Cancel</v-btn>
+          <v-btn variant="elevated" color="primary" @click="emit('submit')">Submit</v-btn>
+        </v-card-actions>
+      </v-form>
+    </v-card>
   </v-dialog>
 </template>

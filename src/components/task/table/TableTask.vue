@@ -6,8 +6,18 @@
     :loading="loading"
     hide-default-footer
   >
-    <!-- delete action -->
+    <!-- actions -->
     <template #[`item.actions`]="{ item }">
+      <!-- edit action -->
+      <v-tooltip :text="`Modify ${(item as Task).title} `">
+        <template #activator="{ props }">
+          <v-btn color="info" v-bind="props" icon variant="text" @click="modifyTask(item)">
+            <v-icon>mdi-pencil</v-icon>
+          </v-btn>
+        </template>
+      </v-tooltip>
+
+      <!-- delete  -->
       <v-tooltip text="Delete task">
         <template #activator="{ props }">
           <v-btn
@@ -75,6 +85,10 @@ defineProps({
     required: true,
   },
   deleteTask: {
+    type: Function,
+    required: true,
+  },
+  modifyTask: {
     type: Function,
     required: true,
   },

@@ -6,17 +6,20 @@ import TableTask from './table/TableTask.vue'
 import CreateTask from './form/CreateTask.vue'
 import { useSnackbarStore } from '@/stores/snackbar'
 import ConfirmDialog from '../ui/ConfirmDialog.vue'
+import { useTasks } from '@/composables/useTasks'
 
-const tasks = ref<Task[]>([])
-const loading = ref(false)
+//fetch tasks
+const {
+  tasks,
+  search,
+  loading,
+  prevCursor,
+  nextCursor,
 
-const nextCursor = ref<string | null>(null)
-const prevCursor = ref<string | null>(null)
-
-const itemsPerPage = ref(5)
-const search = ref('')
-const sortBy = ref('id')
-const sortDir = ref<'asc' | 'desc'>('desc')
+  //actions
+  fetchTasks,
+  createTask,
+} = useTasks()
 
 //creat task
 const formData = ref<CreateTaskDto>({
@@ -34,43 +37,21 @@ const snackbar = useSnackbarStore()
 //confirm delete dialog
 const deleteDialog = ref<boolean>(false)
 
-const fetchTasks = async (cursor: string | null = null) => {
-  loading.value = true
+//modifying task
+const modifyDialog = ref<boolean>(false)
+const modifyId = ref<number | null>(null)
+// const modifyForm = ref({
+//   title: '',
+//   description: '',
+// })
 
-  const { data } = await axios.get('/api/tasks', {
-    params: {
-      cursor,
-      itemsPerPage: itemsPerPage.value,
-      search: search.value,
-      sortBy: sortBy.value,
-      sortDir: sortDir.value,
-    },
-  })
+//creating task
+const submitCreate = async () => {
+  await createTask(formData.value)
 
-  tasks.value = data.items
-  nextCursor.value = data.next_cursor
-  prevCursor.value = data.prev_cursor
-
-  loading.value = false
-}
-
-const createTask = async () => {
-  try {
-    const response = await axios.post('/api/tasks', formData.value)
-
-    //reset form
-    formData.value = {
-      title: '',
-      description: '',
-    }
-
-    tasks.value.unshift(response.data)
-
-    snackbar.notify('Task created successfully', 'success')
-  } catch (error) {
-    console.error('Unable to create tasks. ', error)
-    snackbar.notify('Failed to create task', 'error')
-  }
+  //reset
+  formData.value = { title: '', description: '' }
+  dialog.value = false
 }
 
 const deleteTask = async () => {
@@ -96,6 +77,11 @@ const confirmDelete = async (taskId: number) => {
   deleteDialog.value = true
 }
 
+const openModifyDialog = (task: Task) => {
+  modifyDialog.value = true
+  modifyId.value = task.id
+}
+
 onMounted(() => fetchTasks())
 </script>
 
@@ -110,7 +96,7 @@ onMounted(() => fetchTasks())
       clearable
       @update:model-value="fetchTasks()"
     />
-    <CreateTask v-model:dialog="dialog" v-model:formData="formData" :create-task="createTask" />
+    <CreateTask v-model:dialog="dialog" v-model:formData="formData" @submit="submitCreate" />
   </div>
 
   <TableTask
@@ -120,6 +106,7 @@ onMounted(() => fetchTasks())
     :prev-cursor="prevCursor"
     :next-cursor="nextCursor"
     :delete-task="confirmDelete"
+    :modify-task="openModifyDialog"
   />
 
   <ConfirmDialog
@@ -129,4 +116,6 @@ onMounted(() => fetchTasks())
     confirm-text="Proceed"
     @confirm="deleteTask"
   />
+
+  <ModifyTask />
 </template>
