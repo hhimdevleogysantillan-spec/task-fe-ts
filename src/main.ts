@@ -7,6 +7,7 @@ import '@mdi/font/css/materialdesignicons.css'
 import axios from 'axios'
 import { vuetify } from './plugins/vuetify'
 import { createPinia } from 'pinia'
+import './assets/main.css'
 
 axios.defaults.baseURL = import.meta.env.VITE_API_URL
 axios.defaults.withCredentials = true
