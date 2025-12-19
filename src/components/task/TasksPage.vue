@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { CreateTaskDto, Task } from '@/types/tasks'
+import type { CreateTaskDto } from '@/types/tasks'
 import { onMounted, ref } from 'vue'
 import TableTask from './table/TableTask.vue'
 import CreateTask from './form/CreateTask.vue'
@@ -37,10 +37,6 @@ const snackbar = useSnackbarStore()
 //confirm delete dialog
 const deleteDialog = ref<boolean>(false)
 
-//modifying task
-const modifyDialog = ref<boolean>(false)
-const modifyId = ref<number | null>(null)
-
 //creating task
 const submitCreate = async () => {
   await createTask(formData.value)
@@ -64,11 +60,6 @@ const handleDeleteTask = async () => {
 const confirmDelete = async (taskId: number) => {
   askId.value = taskId
   deleteDialog.value = true
-}
-
-const openModifyDialog = (task: Task) => {
-  modifyDialog.value = true
-  modifyId.value = task.id
 }
 
 onMounted(() => fetchTasks())
@@ -95,7 +86,6 @@ onMounted(() => fetchTasks())
     :prev-cursor="prevCursor"
     :next-cursor="nextCursor"
     :delete-task="confirmDelete"
-    :modify-task="openModifyDialog"
   />
 
   <ConfirmDialog

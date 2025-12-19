@@ -1,4 +1,4 @@
-import type { CreateTaskDto, Task } from '@/types/tasks'
+import type { CreateTaskDto, ModifyTaskDto, Task } from '@/types/tasks'
 import axios from 'axios'
 import { ref } from 'vue'
 
@@ -74,6 +74,22 @@ export function useTasks() {
     }
   }
 
+  //modify task
+  const modifyTask = async (payload: ModifyTaskDto) => {
+    if (!payload.id) throw new Error('ID is required.')
+    try {
+      const { data } = await axios.put<Task>(`/api/tasks/${payload.id}`, payload)
+
+      console.log('data ', data)
+
+      //dynamically change upon editing
+      tasks.value = tasks.value.map((t) => (t.id === data.id ? data : t))
+    } catch {
+      error.value = 'Unable to modify task.'
+      throw new Error('Unable to modify task.')
+    }
+  }
+
   return {
     //states
     tasks,
@@ -87,5 +103,6 @@ export function useTasks() {
     fetchTasks,
     createTask,
     deleteTask,
+    modifyTask,
   }
 }

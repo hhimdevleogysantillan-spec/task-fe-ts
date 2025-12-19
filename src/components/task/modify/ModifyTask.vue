@@ -2,7 +2,8 @@
 import type { Task } from '@/types/tasks'
 import { reactive, watch } from 'vue'
 
-const dialog = defineModel<boolean>()
+const dialog = defineModel<boolean>('dialog')
+const loading = defineModel<boolean>('loading')
 
 const props = defineProps<{
   task: Task | null
@@ -12,6 +13,7 @@ const emit = defineEmits<{
   (e: 'confirmUpdate', task: Task): void
 }>()
 
+//local editable copy
 const form = reactive<Task>({
   id: 0,
   title: '',
@@ -19,17 +21,19 @@ const form = reactive<Task>({
   created_at: '',
 })
 
-//watch open dialog or task change -> clone data
+// sync when task changes
 watch(
   () => props.task,
   (task) => {
-    if (task) Object.assign(form, task)
+    if (!task) return
+    Object.assign(form, task)
   },
   { immediate: true },
 )
-const confirm = () => {
+
+const confirmUpdate = () => {
+  console.log('form emit ', form)
   emit('confirmUpdate', { ...form })
-  dialog.value = false
 }
 </script>
 
@@ -41,9 +45,13 @@ const confirm = () => {
         <v-text-field v-model="form.title" label="Title" />
         <v-text-field v-model="form.description" label="Description" />
       </v-card-text>
-      <v-card-actions>
-        <v-btn variant="text" @click="dialog = false">Cancel</v-btn>
-        <v-btn color="primary" @click="confirm">Save</v-btn>
+      <v-card-actions class="px-6 pb-6">
+        <v-btn :loading="loading" :disabled="loading" variant="text" @click="dialog = false"
+          >Cancel</v-btn
+        >
+        <v-btn :loading="loading" :disabled="loading" color="primary" @click="confirmUpdate"
+          >Save</v-btn
+        >
       </v-card-actions>
     </v-card>
   </v-dialog>
