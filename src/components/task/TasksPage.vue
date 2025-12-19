@@ -52,6 +52,7 @@ const submitCreate = async () => {
   //reset
   formData.value = { title: '', description: '' }
   dialog.value = false
+  snackbar.notify('New task has been created', 'success')
 }
 
 const deleteTask = async () => {
